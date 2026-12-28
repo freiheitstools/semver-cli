@@ -9,6 +9,14 @@ import java.util.stream.Stream;
 
 import static picocli.CommandLine.*;
 
+@Command(exitCodeListHeading = "%nExit codes:%n",
+        exitCodeList = {
+                ExitCodes.SUCCESS + ": Printed the next version",
+                ExitCode.SOFTWARE + ": Could not build the next version (e.g. invalid suffix or build identifier)",
+                ExitCode.USAGE + ": Invalid command line arguments",
+                ExitCodes.INVALID_VERSION_IDENTIFIER + ": Given version is not a valid semantic version"
+        }
+)
 abstract class BumpingSubcommand {
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "display this help message")
     boolean usageHelpRequested;
