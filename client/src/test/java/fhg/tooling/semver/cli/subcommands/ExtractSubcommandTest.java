@@ -1,18 +1,22 @@
 package fhg.tooling.semver.cli.subcommands;
 
+import fhg.tooling.semver.cli.CommandResult;
 import fhg.tooling.semver.cli.ExitCodes;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Isolated
 class ExtractSubcommandTest {
+    private CommandResult extract(String... args) {
+        return CommandResult.capture(() -> new CommandLine(new ExtractSubcommand()).execute(args));
+    }
+
     @Nested
     class CommandlineArguments {
         @ParameterizedTest
@@ -129,249 +133,114 @@ class ExtractSubcommandTest {
         @ParameterizedTest
         @ValueSource(strings = {"-1", "--major"})
         void extractingOfMajorNumberWorks(String option) {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract(option, "--no-newline", "4.6.0-pre+build");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute(option, "--no-newline", "4.6.0-pre+build");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEqualTo("4");
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEqualTo("4");
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
 
         @ParameterizedTest
         @ValueSource(strings = {"-2", "--minor"})
         void extractingOfMinorNumberWorks(String option) {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract(option, "--no-newline", "4.6.0-pre+build");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute(option, "--no-newline", "4.6.0-pre+build");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEqualTo("6");
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEqualTo("6");
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
 
         @ParameterizedTest
         @ValueSource(strings = {"-3", "--patch"})
         void extractingOfPatchLevelWorks(String option) {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract(option, "--no-newline", "4.6.0-pre+build");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute(option, "--no-newline", "4.6.0-pre+build");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEqualTo("0");
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEqualTo("0");
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
 
         @ParameterizedTest
         @ValueSource(strings = {"-4", "--prerelease"})
         void extractingOfPreReleaseWorks(String option) {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract(option, "--no-newline", "4.6.0-pre+build");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute(option, "--no-newline", "4.6.0-pre+build");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEqualTo("pre");
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEqualTo("pre");
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
 
         @ParameterizedTest
         @ValueSource(strings = {"-5", "--build"})
         void extractingOfBuildWorks(String option) {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract(option, "--no-newline", "4.6.0-pre+build");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute(option, "--no-newline", "4.6.0-pre+build");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEqualTo("build");
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEqualTo("build");
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
 
         @Test
         void extractingOfBuildIfBuildIsNotPresentLeadsToAFailureIfNotFailsafe() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract("--no-newline", "--build", "1.4.5-alpha");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute("--no-newline", "--build",
-                                           "--fail-safe", "1.4.5-alpha");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isNotNull().isEmpty();
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEqualTo("The requested part of the version information is not present" + System.lineSeparator());
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.MISSING_SEGMENT);
         }
 
         @Test
         void extractingOfBuildIfBuildIsNotPresentReturnsEmptyStringIfFailsafe() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract("--no-newline", "--build", "--fail-safe", "1.4.5-alpha");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute("--no-newline", "--build",
-                                           "--fail-safe", "1.4.5-alpha");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isNotNull().isEmpty();
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
 
         @Test
         void extractingOfMajorNumberMajorNumberIsNotPresentReturnsEmptyString() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract("--no-newline", "--major", ".4.5-alpha");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute("--no-newline", "--major", ".4.5-alpha");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isNotNull().isEmpty();
-            assertThat(exitCode).isEqualTo(ExitCodes.INVALID_VERSION_IDENTIFIER);
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEqualTo(".4.5-alpha is not a valid semantic version" + System.lineSeparator());
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.INVALID_VERSION_IDENTIFIER);
         }
 
         @Test
         void extractingOfMinorNumberMinorNumberIsNotPresentReturnsEmptyString() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract("--no-newline", "--minor", "1-alpha");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute("--no-newline", "--minor", "1-alpha");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isNotNull().isEmpty();
-            assertThat(exitCode).isEqualTo(ExitCodes.INVALID_VERSION_IDENTIFIER);
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEqualTo("1-alpha is not a valid semantic version" + System.lineSeparator());
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.INVALID_VERSION_IDENTIFIER);
         }
 
         @Test
         void extractingOfPatchLevelIfPatchLevelIsNotPresentReturnsEmptyString() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract("--no-newline", "--patch", "1.4.");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute("--no-newline", "--patch", "1.4.");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isNotNull().isEmpty();
-            assertThat(exitCode).isEqualTo(ExitCodes.INVALID_VERSION_IDENTIFIER);
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEqualTo("1.4. is not a valid semantic version" + System.lineSeparator());
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.INVALID_VERSION_IDENTIFIER);
         }
 
         @Test
         void extractingOfPreReleaseIfPreReleaseIsNotPresentLeadsToAFailureIfNotFailsafe() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract("--no-newline", "--prerelease", "4.6.0");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute("--no-newline", "--prerelease", "4.6.0");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEmpty();
-            assertThat(exitCode).isEqualTo(ExitCodes.MISSING_SEGMENT);
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEqualTo("The requested part of the version information is not present" + System.lineSeparator());
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.MISSING_SEGMENT);
         }
 
         @Test
         void extractingOfPreReleaseIfPreReleaseIsNotPresentReturnsEmptyStringIfFailsafe() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
-            int exitCode;
+            CommandResult result = extract("--no-newline", "--prerelease", "--fail-safe", "4.6.0");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                exitCode = cmdline.execute("--no-newline", "--prerelease",
-                                           "--fail-safe", "4.6.0");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEmpty();
-            assertThat(exitCode).isEqualTo(ExitCodes.SUCCESS);
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
     }
 
@@ -379,38 +248,20 @@ class ExtractSubcommandTest {
     class Formatting {
         @Test
         void defaultBehaviorIsToAddNewline() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
+            CommandResult result = extract("--major", "4.5.6");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                cmdline.execute("--major", "4.5.6");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEqualTo("4\n");
+            assertThat(result.stdout()).isEqualTo("4" + System.lineSeparator());
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
 
         @Test
         void optionMinusNSuppressesNewLine() {
-            PrintStream stdoutStream = System.out;
-            ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStreamCaptor));
+            CommandResult result = extract("-n", "--major", "4.5.6");
 
-            try {
-                ExtractSubcommand command = new ExtractSubcommand();
-                CommandLine cmdline = new CommandLine(command);
-
-                cmdline.execute("-n", "--major", "4.5.6");
-            } finally {
-                System.setOut(stdoutStream);
-            }
-
-            assertThat(outputStreamCaptor.toString()).isEqualTo("4");
+            assertThat(result.stdout()).isEqualTo("4");
+            assertThat(result.stderr()).isEmpty();
+            assertThat(result.exitCode()).isEqualTo(ExitCodes.SUCCESS);
         }
     }
 }
