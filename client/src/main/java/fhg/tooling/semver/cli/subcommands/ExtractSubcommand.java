@@ -7,6 +7,7 @@ import io.github.freiheitstools.semver.parser.api.SemVer;
 import org.apache.commons.lang3.StringUtils;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.ExitCode;
 import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Option;
 
@@ -15,7 +16,15 @@ import picocli.CommandLine.Option;
  * of a given version number.
  */
 @Command(name = "extract",
-        description = "Allows to extract single parts from a version number")
+        description = "Allows to extract single parts from a version number",
+        exitCodeListHeading = "%nExit codes:%n",
+        exitCodeList = {
+                ExitCodes.SUCCESS + ": Printed the requested segment, or an empty value with --fail-safe",
+                ExitCode.USAGE + ": Invalid command line arguments",
+                ExitCodes.INVALID_VERSION_IDENTIFIER + ": Given version is not a valid semantic version",
+                ExitCodes.MISSING_SEGMENT + ": Requested segment is missing and --fail-safe was not specified"
+        }
+)
 public class ExtractSubcommand
         implements Callable<Integer> {
 

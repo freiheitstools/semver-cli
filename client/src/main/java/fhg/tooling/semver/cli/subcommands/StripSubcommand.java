@@ -8,7 +8,14 @@ import java.util.concurrent.Callable;
 import static picocli.CommandLine.*;
 
 @Command(name = "strip",
-        description = "Returns the version without suffix and build number")
+        description = "Returns the version without suffix and build number",
+        exitCodeListHeading = "%nExit codes:%n",
+        exitCodeList = {
+                ExitCodes.SUCCESS + ": Printed the version without suffix and build number",
+                ExitCode.USAGE + ": Invalid command line arguments",
+                ExitCodes.INVALID_VERSION_IDENTIFIER + ": Given version is not a valid semantic version"
+        }
+)
 public class StripSubcommand implements Callable<Integer> {
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "display this help message")
     boolean usageHelpRequested;

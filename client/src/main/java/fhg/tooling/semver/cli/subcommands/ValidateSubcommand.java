@@ -8,7 +8,14 @@ import java.util.concurrent.Callable;
 import static picocli.CommandLine.*;
 
 @Command(name = "validate",
-         description = "Validates a given version")
+        description = "Validates a given version",
+        exitCodeListHeading = "%nExit codes:%n",
+        exitCodeList = {
+                ExitCodes.SUCCESS + ": Given version is a valid semantic version",
+                ExitCode.USAGE + ": Invalid command line arguments",
+                ExitCodes.INVALID_VERSION_IDENTIFIER + ": Given version is not a valid semantic version"
+        }
+)
 public class ValidateSubcommand implements Callable<Integer> {
     @Mixin
     private VersionParameter versionParameter = new VersionParameter();
